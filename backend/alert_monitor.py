@@ -1,8 +1,8 @@
 import time
 import requests
 from datetime import datetime, timedelta
-from . import db_manager
-from .config import (
+import db_manager
+from config import (
     EMAILJS_SERVICE_ID, 
     EMAILJS_TEMPLATE_ID, 
     EMAILJS_PUBLIC_KEY, 
@@ -47,7 +47,7 @@ def send_email_via_emailjs(recipient_email, subject, message):
             }
         }
         
-        response = requests.post(EMAILJS_API_URL, json=payload)
+        response = requests.post(EMAILJS_API_URL, json=payload, timeout=(5, 15))
         
         if response.status_code == 200:
             print(f"Email sent successfully to {recipient_email}")
@@ -55,7 +55,7 @@ def send_email_via_emailjs(recipient_email, subject, message):
         else:
             print(f"Failed to send email: {response.status_code} - {response.text}")
             return False
-    except Exception as e:
+    except requests.RequestException as e:
         print(f"Error sending email: {str(e)}")
         return False
 
@@ -70,6 +70,10 @@ def format_condition_text(condition, threshold_value, threshold_max=None):
     elif condition == 'outside':
         return f"outside {threshold_value} - {threshold_max}"
     return ""
+
+def _is_in_cooldown(last_alert_time, cooldown_minutes):
+    cooldown_end = last_alert_time + timedelta(minutes=cooldown_minutes)
+    return datetime.now(db_manager.BR_TZ) < cooldown_end
 
 def monitor_alerts():
     """Main monitoring loop"""
@@ -116,11 +120,11 @@ def monitor_alerts():
                 
                 # Check cooldown
                 last_alert_time = db_manager.get_last_alert_time(rule['id'])
-                if last_alert_time:
-                    cooldown_end = last_alert_time + timedelta(minutes=rule['cooldown_minutes'])
-                    if datetime.now() < cooldown_end:
-                        print(f"Rule {rule['id']} in cooldown. Skipping...")
-                        continue
+                if last_alert_time and _is_in_cooldown(
+                    last_alert_time, rule['cooldown_minutes']
+                ):
+                    print(f"Rule {rule['id']} in cooldown. Skipping...")
+                    continue
                 
                 # Check each reading
                 for reading in recent_readings:

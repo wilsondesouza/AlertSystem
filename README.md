@@ -2,10 +2,6 @@
 
 ---
 
-https://github.com/user-attachments/assets/d3393df8-ee40-43bb-ac14-40bd7c430b4b
-
----
-
 ## Visão Geral 📝
 
 Sistema completo de monitoramento de sensores com alertas por email. O sistema monitora continuamente leituras de sensores (CPU, RAM, Temperatura, Potência) e envia notificações quando limites configurados são ultrapassados.
@@ -14,15 +10,11 @@ Sistema completo de monitoramento de sensores com alertas por email. O sistema m
 
 ## Ferramentas 🚀
 
-**Vite**
-
-**TypeScript**
-
-**React**
-
-**shadcn-ui**
-
-**Tailwind CSS**
+- Vite
+- TypeScript
+- React
+- shadcn-ui
+- Tailwind CSS
 
 ---
 
@@ -65,14 +57,19 @@ Anote: Service ID, Template ID, Public Key, Secret Key
 Ative o uso da API para aplicações `non-browser` em `Account->Security`
 
 3. Configuração do Alert System
-`config.py`
-- Defina o caminho do seu banco de dados a ser utilizado
-- Adicione os `ids` e `keys` do seu EmailJS
+- Crie `backend/.env` (não versionado) com:
+    ```
+    EMAILJS_SERVICE_ID=seu_service_id
+    EMAILJS_TEMPLATE_ID=seu_template_id
+    EMAILJS_PUBLIC_KEY=sua_public_key
+    EMAILJS_PRIVATE_KEY=sua_private_key
+    SISTEMA_DB_PATH=/opt/shared_databases/sistema.db
+    ```
+
+- O `.env` deve ficar em `backend/.env`, inclusive quando o serviço for iniciado pelo systemd.
 - Defina intervalo de verificação e busca de leitura recentes
 
-4. Configuração do Alert Monitor
-`alert_monitor.py`
-- Faça as alterações necessárias no monitor para adequá-lo ao seu banco de dados
+
 
 ### Dependências 📦
 **Frontend**
@@ -107,8 +104,6 @@ Ative o uso da API para aplicações `non-browser` em `Account->Security`
     ```
 
 #### Dicas 🧩
-Adicione estilização global em `src/index.css` ou crie novos arquivos CSS conforme precisar.
-
-Use classes Tailwind para estilizar componentes.
-
+Adicione estilização global em `src/index.css` ou crie novos arquivos CSS conforme precisar
+Use classes Tailwind para estilizar componentes
 Customize o UI modificando a configuração Tailwind (`tailwind.config.ts`)

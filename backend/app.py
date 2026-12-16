@@ -1,13 +1,18 @@
 from flask import Flask, request, jsonify, send_from_directory
 from flask_cors import CORS
-from . import db_manager
+import db_manager
+from config import EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY
 import os
 
 # Define o caminho para a pasta dist (frontend build)
 DIST_FOLDER = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'dist')
 
 app = Flask(__name__, static_folder=DIST_FOLDER, static_url_path='')
-CORS(app)
+cors_origins = os.environ.get(
+    'CORS_ALLOWED_ORIGINS',
+    'http://localhost:5173,http://127.0.0.1:5173'
+).split(',')
+CORS(app, origins=[origin.strip() for origin in cors_origins if origin.strip()])
 
 # Initialize database tables
 db_manager.init_alert_tables()
@@ -103,9 +108,9 @@ def get_emailjs_config():
     return jsonify({
         'success': True,
         'data': {
-            'service_id': os.environ.get('EMAILJS_SERVICE_ID', ''),
-            'template_id': os.environ.get('EMAILJS_TEMPLATE_ID', ''),
-            'public_key': os.environ.get('EMAILJS_PUBLIC_KEY', '')
+            'service_id': EMAILJS_SERVICE_ID,
+            'template_id': EMAILJS_TEMPLATE_ID,
+            'public_key': EMAILJS_PUBLIC_KEY
         }
     })
 
@@ -136,4 +141,4 @@ def serve_static_files(path):
     return send_from_directory(app.static_folder, 'index.html')
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5555, debug=True)
+    app.run(host='127.0.0.1', port=5555, debug=True)

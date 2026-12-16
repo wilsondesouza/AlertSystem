@@ -1,7 +1,7 @@
 import sqlite3
 import os
 from datetime import datetime, timedelta, timezone
-from .config import DB_PATH, DB_SOURCE, print_config
+from config import DB_PATH, DB_SOURCE, READING_WINDOW_MINUTES, print_config
 
 # Mostrar configuração ao inicializar o módulo
 print_config()
@@ -155,14 +155,21 @@ def get_last_alert_time(rule_id):
             return dt.replace(tzinfo=BR_TZ)
         return None
 
-def get_recent_readings(minutes=1):
-    """Get recent sensor readings from the last N minutes (usa fuso BR para cálculo do cutoff)"""
+def get_recent_readings(minutes=READING_WINDOW_MINUTES):
+    """Get recent averaged sensor readings from the last N minutes."""
     with sqlite3.connect(DB_PATH) as conn:
         conn.row_factory = sqlite3.Row
         c = conn.cursor()
         cutoff = (datetime.now(BR_TZ) - timedelta(minutes=minutes)).strftime("%Y-%m-%d %H:%M:%S")
         c.execute("""
-            SELECT * FROM sistema_info 
+            SELECT
+                id,
+                timestamp,
+                cpu_media AS cpu,
+                ram_media AS ram,
+                temperatura_media AS temperatura,
+                potencia_media AS potencia
+            FROM sistema_info_media
             WHERE timestamp >= ?
             ORDER BY timestamp DESC
         """, (cutoff,))
